@@ -56,3 +56,27 @@ main! = |_args| {
 	answer2 = calc_answer2(parsed)
 	Stdout.line!("Answer2: ${Str.inspect(answer2)}")
 }
+
+test_input =
+	\\abc
+	\\
+	\\a
+	\\b
+	\\c
+	\\
+	\\ab
+	\\ac
+	\\
+	\\a
+	\\a
+	\\a
+	\\a
+	\\
+	\\b
+
+expect {
+	calc_answer1(parse_input(test_input)) == 11
+}
+expect {
+	calc_answer2(parse_input(test_input)) == 6
+}

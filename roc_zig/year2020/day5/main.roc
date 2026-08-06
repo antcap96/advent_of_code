@@ -112,3 +112,13 @@ main! = |_args| {
 	Stdout.line!("Answer2: ${Str.inspect(answer2)}")?
 	Ok({})
 }
+
+expect {
+	parse_boarding_pass("BFFFBBFRRR") == Ok({ row: 70, col: 7 })
+}
+expect {
+	parse_boarding_pass("FFFBBBFRRR") == Ok({ row: 14, col: 7 })
+}
+expect {
+	parse_boarding_pass("BBFFBBFRLL") == Ok({ row: 102, col: 4 })
+}

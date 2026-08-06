@@ -77,3 +77,31 @@ main! = |_args| {
 	Stdout.line!("Answer2: ${Str.inspect(answer2)}")?
 	Ok({})
 }
+
+test_input =
+	\\..##.......
+	\\#...#...#..
+	\\.#....#..#.
+	\\..#.#...#.#
+	\\.#...##..#.
+	\\..#.##.....
+	\\.#.#.#....#
+	\\.#........#
+	\\#.##...#...
+	\\#...##....#
+	\\.#..#...#.#
+
+expect {
+	value =
+		test_input
+			|> parse_input
+			|> Try.map_ok(calc_answer1)
+	value == Ok(7)
+}
+expect {
+	value =
+		test_input
+			|> parse_input
+			|> Try.map_ok(calc_answer2)
+	value == Ok(336)
+}
