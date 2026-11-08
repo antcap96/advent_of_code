@@ -1,8 +1,10 @@
 app [main!] {
-	pf: platform "https://github.com/lukewilliamboswell/roc-platform-template-zig/releases/download/1.0.0/AnZoxzoGPtSGQ15EQh6pBeeaHJ7aizP9MQhK81dES3Uq.tar.zst",
+	pf: platform "https://github.com/roc-lang/basic-cli/releases/download/0.26.0/GddgvsGjiNXrHFW6au5i5dUDbTs8FinQdrgE2Gqmw53t.tar.zst",
+	aoc: "../../package/main.roc",
 }
 
 import pf.Stdout
+import aoc.Aoc
 import "../../../inputs/2020/day3.txt" as input : Str
 
 Row : List([Tree, Open])
@@ -37,11 +39,12 @@ row_get = |row, index| {
 	}
 }
 
+count_trees : Map, U64, U64 -> U64
 count_trees = |map, right, down| {
 	var $count = 0
 
-	for (row, index) in map.map_with_index(|row, index| (row, index)) {
-		if index % down == 0 and row_get(row, index * right // down) == Tree {
+	for (row, index) in map.iter().step_by(down) |> Aoc.with_index {
+		if row_get(row, index * right) == Tree {
 			$count = $count + 1
 		}
 	}
