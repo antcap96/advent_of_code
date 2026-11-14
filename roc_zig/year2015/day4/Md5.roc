@@ -1,7 +1,7 @@
 Md5 :: {}.{
 	hash : Str -> Str
 	hash = |str| {
-		state = func(initial_state, Chunk.new_padded(str.to_utf8()))
+		state = Chunk.from_message(str.to_utf8()).fold(initial_state, func)
 		state.to_hash()
 	}
 }
@@ -47,14 +47,18 @@ Chunk := { lst : List(U8) }.{
 		{ lst }
 	}
 
-	new_padded : List(U8) -> Chunk
-	new_padded = |lst| {
+	from_message : List(U8) -> List(Chunk)
+	from_message = |lst| {
+		bit_len = lst.len() * 8
 		var $lst = lst.append(0x80)
-		len = (($lst.len() - 1) * 8).to_u8_wrap()
-		$lst = $lst.concat(List.repeat(0, 56 - $lst.len()))
-		$lst = $lst.append(len).append(0).append(0).append(0).append(0).append(0).append(0).append(0)
+		# Pad with zeros until 8 bytes are left in the last 64-byte chunk
+		$lst = $lst.concat(List.repeat(0, (120 - $lst.len().mod_by(64)).mod_by(64)))
+		# Message length in bits, as a little-endian U64
+		for i in 0..<8 {
+			$lst = $lst.append(bit_len.shr_wrap(8 * i).to_u8_wrap())
+		}
 
-		{ lst: $lst }
+		$lst.chunks_of(64).map(Chunk.new_exact)
 	}
 
 	chunks : Chunk -> List(U32)
@@ -140,4 +144,28 @@ func = |state0, chunk| {
 
 expect {
 	Md5.hash("asd") == "7815696ecbf1c96e6894b779456d330e"
+}
+
+expect {
+	Md5.hash("") == "d41d8cd98f00b204e9800998ecf8427e"
+}
+
+# 43 bytes: bit length (344) no longer fits in one byte
+expect {
+	Md5.hash("The quick brown fox jumps over the lazy dog") == "9e107d9d372bb6826bd81d3542a419d6"
+}
+
+# 55 bytes: longest input that still fits in a single chunk
+expect {
+	Md5.hash("a".repeat(55)) == "ef1772b6dff9a122358552954ad0df65"
+}
+
+# 56 bytes: shortest input that needs two chunks
+expect {
+	Md5.hash("a".repeat(56)) == "3b0c8ac703f828b04c6c197006d17218"
+}
+
+# 80 bytes: RFC 1321 test vector
+expect {
+	Md5.hash("12345678901234567890123456789012345678901234567890123456789012345678901234567890") == "57edf4a22be3c955ac49da2e2107b67a"
 }
