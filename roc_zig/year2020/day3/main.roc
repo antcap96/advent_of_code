@@ -1,10 +1,8 @@
 app [main!] {
-	aoc: "../../package/main.roc",
 	pf: platform "https://github.com/roc-lang/basic-cli/releases/download/0.28.1/7brgwR8YUqfeGrkdfF1V4GPPN7DnP7ftqub9KcrTEZtr.tar.zst",
 }
 
 import pf.Stdout
-import aoc.Aoc
 import "../../../inputs/2020/day3.txt" as input : Str
 
 Row : List([Tree, Open])
@@ -43,7 +41,7 @@ count_trees : Map, U64, U64 -> U64
 count_trees = |map, right, down| {
 	var $count = 0
 
-	for (row, index) in map.iter().step_by(down) |> Aoc.with_index {
+	for (index, row) in map.iter().step_by(down).with_index() {
 		if row_get(row, index * right) == Tree {
 			$count = $count + 1
 		}
