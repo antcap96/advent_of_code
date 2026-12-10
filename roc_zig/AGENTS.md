@@ -9,6 +9,9 @@ Look up APIs in these local sources rather than fetching them from GitHub.
 - Builtins (`Str`, `List`, `Try`, `Dict`, `Set`, `Iter`, numbers, ...): the most recently modified
   `~/.cache/roc/compat-*/src/Builtin.roc`, found with `ls -t ~/.cache/roc/compat-*/src/Builtin.roc | head -1`
   (the `compat-<hash>` folder changes with each Roc nightly, and appears after running `roc` once on the new version).
+  Resolve this path once, at the start of the session, before the first builtin lookup. From then on use the
+  resolved literal path in every Read/Grep call; never re-run the `ls` lookup or embed it in a command
+  substitution (`$(ls -t ...)`), since each of those needs manual approval.
 - Platform basic-cli 0.26.0, one file per module (`Path.roc`, `File.roc`, `Stdout.roc`, `Stdin.roc`,
   `Env.roc`, `Cmd.roc`, `IOErr.roc`, `OsStr.roc`, `Http.roc`, `Utc.roc`, ...):
   `/home/antonioppc/.cache/roc/packages/GddgvsGjiNXrHFW6au5i5dUDbTs8FinQdrgE2Gqmw53t/`
