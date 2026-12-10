@@ -20,17 +20,22 @@ Counter(a) :: Dict(a, U64).{
 		)
 	}
 
+	get : Counter(a), a -> U64 where [a.is_eq : a, a -> Bool, a.to_hash : a, Hasher -> Hasher]
+	get = |Counter.(dict), elem| {
+		dict.get(elem).ok_or(0)
+	}
+
 	elements_by_frequency : Counter(a) -> List(a)
 	elements_by_frequency = |Counter.(dict)| {
 		dict.to_list().sort_by_reversed(|(_k, v)| v).map(|(k, _v)| k)
 	}
 
-	top3 : Counter(a) -> List(a) where [a.is_eq : a, a -> Bool, a.to_hash : a, Hasher -> Hasher]
+	top3 : Counter(a) -> List(a)
 	top3 = |counter| {
 		counter.elements_by_frequency().take_first(3)
 	}
 
-	bot3 : Counter(a) -> List(a) where [a.is_eq : a, a -> Bool, a.to_hash : a, Hasher -> Hasher]
+	bot3 : Counter(a) -> List(a)
 	bot3 = |counter| {
 		counter.elements_by_frequency().take_last(3)
 	}
