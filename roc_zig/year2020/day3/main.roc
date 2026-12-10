@@ -1,6 +1,6 @@
 app [main!] {
-	pf: platform "https://github.com/roc-lang/basic-cli/releases/download/0.28.1/7brgwR8YUqfeGrkdfF1V4GPPN7DnP7ftqub9KcrTEZtr.tar.zst",
 	aoc: "../../package/main.roc",
+	pf: platform "https://github.com/roc-lang/basic-cli/releases/download/0.28.1/7brgwR8YUqfeGrkdfF1V4GPPN7DnP7ftqub9KcrTEZtr.tar.zst",
 }
 
 import pf.Stdout
@@ -67,7 +67,6 @@ calc_answer2 = |map| {
 	slopes
 		.map(|(right, down)| count_trees(map, right, down))
 		.fold(1, |state, x| state * x)
-
 }
 
 main! = |_args| {
