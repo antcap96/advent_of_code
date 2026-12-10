@@ -43,7 +43,6 @@ parse_boarding_pass = |str| {
 	row = parse_row(before)?
 	col = parse_col(others)?
 	Ok({ row, col })
-
 }
 
 parse_input : Str -> Try(List(BoardingPass), _)

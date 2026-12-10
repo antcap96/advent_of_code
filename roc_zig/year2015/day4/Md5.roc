@@ -78,14 +78,14 @@ State := { a : U32, b : U32, c : U32, d : U32 }.{
 		hex(a).concat(hex(b)).concat(hex(c)).concat(hex(d))
 	}
 
-	update: State, State -> State
-	update = |{a: a0, b: b0, c: c0, d: d0}, {a,b,c,d}| {
-    	{
-    		a: a0.plus_wrap(a),
-    		b: b0.plus_wrap(b),
-    		c: c0.plus_wrap(c),
-    		d: d0.plus_wrap(d),
-    	}
+	update : State, State -> State
+	update = |{ a: a0, b: b0, c: c0, d: d0 }, { a, b, c, d }| {
+		{
+			a: a0.plus_wrap(a),
+			b: b0.plus_wrap(b),
+			c: c0.plus_wrap(c),
+			d: d0.plus_wrap(d),
+		}
 	}
 }
 

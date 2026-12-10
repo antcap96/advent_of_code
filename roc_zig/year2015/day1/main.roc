@@ -55,7 +55,7 @@ answer2 = |data| {
 }
 
 main! = |_args| {
-    input_path = Aoc.input_path!({year:2015, day:1})?
+	input_path = Aoc.input_path!({ year: 2015, day: 1 })?
 	input = input_path.read_utf8!()?
 	data = parse(input)?
 	ans1 = answer1(data)
