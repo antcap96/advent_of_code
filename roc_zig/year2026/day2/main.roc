@@ -6,7 +6,6 @@ app [main!] {
 import pf.Path
 import pf.Stdout
 import aoc.Aoc
-import aoc.Counter
 
 Colour :: [Red, Orange, Yellow, Green, Blue, Violet].{
 	is_eq : _
@@ -28,7 +27,7 @@ Colour :: [Red, Orange, Yellow, Green, Blue, Violet].{
 	num : Colour -> U64
 	num = |colour| {
 		match colour {
-			Red => 0
+			Red => 6
 			Orange => 1
 			Yellow => 2
 			Green => 3
@@ -73,28 +72,7 @@ answer1 = |data| {
 
 answer2 : Data -> U64
 answer2 = |data| {
-	counter = Counter.from_list(data)
-	total = counter.get(Red) * 6
-		+ counter.get(Violet) * 6
-		+ counter.get(Blue) * 6
-		+ counter.get(Green) * 6
-		+ counter.get(Yellow) * 6
-		+ counter.get(Orange) * 6
-	delta =
-		if counter.get(Orange) > 0 {
-			5
-		} else if counter.get(Yellow) > 0 {
-			4
-		} else if counter.get(Green) > 0 {
-			3
-		} else if counter.get(Blue) > 0 {
-			2
-		} else if counter.get(Violet) > 0 {
-			1
-		} else {
-			0
-		}
-	total - delta
+	data.len() * 6 - data.map(|c| 6 - c.num()).max().ok_or(0)
 }
 
 main! = |_args| {
