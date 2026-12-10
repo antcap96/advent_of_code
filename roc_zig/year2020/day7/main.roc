@@ -92,9 +92,7 @@ contains_shiny_gold = |data, elem| {
 		}
 	}
 	match contains {
-		Empty => {
-			return False
-		}
+		Empty => False
 		Contains(elements) => {
 			for child in elements {
 				if with_shiny_gold(data, child.bag) {

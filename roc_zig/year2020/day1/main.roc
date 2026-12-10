@@ -5,7 +5,7 @@ app [main!] {
 import pf.Stdout
 import "../../../inputs/2020/day1.txt" as input : Str
 
-parse_data : Str -> Try(Set, [BadNum(Str), ..])
+parse_data : Str -> Try(Set, [BadNum(Str)])
 parse_data = |data| {
 	data.trim_end()
 		.split_on("\n")
@@ -33,7 +33,7 @@ entries_product = |numbers, total, count| {
 	NotFound
 }
 
-calc_answer1 : Set(I64) -> Try(I64, [NotFound, ..])
+calc_answer1 : Set(I64) -> Try(I64, [NotFound])
 calc_answer1 = |numbers| {
 	match entries_product(numbers, 2020, 2) {
 		Found(num) => Ok(num)
@@ -41,7 +41,7 @@ calc_answer1 = |numbers| {
 	}
 }
 
-calc_answer2 : Set(I64) -> Try(I64, [NotFound, ..])
+calc_answer2 : Set(I64) -> Try(I64, [NotFound])
 calc_answer2 = |numbers| {
 	match entries_product(numbers, 2020, 3) {
 		Found(num) => Ok(num)
