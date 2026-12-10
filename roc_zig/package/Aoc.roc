@@ -15,7 +15,7 @@ Aoc :: [].{
 	with_index = |iter| {
 		Iter.custom(
 			{ idx: 0, current: iter },
-			iter.size_hint(),
+			iter.len_if_known(),
 			|{ idx, current }| {
 				next = |iter2| {
 					match iter2.next() {
