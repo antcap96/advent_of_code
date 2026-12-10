@@ -11,8 +11,8 @@ Colour :: [Red, Orange, Yellow, Green, Blue, Violet].{
 	is_eq : _
 	to_hash : _
 
-	parse : U8 -> Try(Colour, _)
-	parse = |x| {
+	from_byte : U8 -> Try(Colour, _)
+	from_byte = |x| {
 		match x {
 			'r' => Ok(Red)
 			'o' => Ok(Orange)
@@ -62,7 +62,7 @@ travel = |start, lst| {
 
 parse : Str -> Try(Data, _)
 parse = |input| {
-	input.trim_end().to_utf8().map_try(Colour.parse)
+	input.trim_end().to_utf8().map_try(Colour.from_byte)
 }
 
 answer1 : Data -> U64

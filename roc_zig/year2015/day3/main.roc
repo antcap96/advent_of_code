@@ -8,8 +8,8 @@ import pf.Stdout
 import aoc.Aoc
 
 Direction := [Up, Down, Left, Right].{
-	parse : U8 -> Try(Direction, [InvalidChar(U8)])
-	parse = |c| {
+	from_byte : U8 -> Try(Direction, [InvalidChar(U8)])
+	from_byte = |c| {
 		match c {
 			'^' => Ok(Up)
 			'>' => Ok(Right)
@@ -32,7 +32,7 @@ Direction := [Up, Down, Left, Right].{
 
 parse : Str -> Try(List(Direction), _)
 parse = |data| {
-	data.trim_end().to_utf8().map_try(Direction.parse)
+	data.trim_end().to_utf8().map_try(Direction.from_byte)
 }
 
 visitors : List(Direction), U64 -> U64

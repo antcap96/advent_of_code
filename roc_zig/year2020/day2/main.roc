@@ -57,7 +57,7 @@ calc_answer1 = |entries|
 		},
 	)
 
-calc_answer2 : List(Entry) -> Try(U64, [IndexError(Str, U64), ..])
+calc_answer2 : List(Entry) -> Try(U64, [IndexError(Str, U64)])
 calc_answer2 = |entries| {
 	pairs =
 		entries.map_try(
