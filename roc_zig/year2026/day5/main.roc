@@ -9,33 +9,33 @@ import pf.Stdout
 import parser.Parser
 import parser.String
 import aoc.Aoc
-import aoc.Grid
 
 u64_unwrap = |str| U64.from_str(str) ?? crash "invalid state: '${str}'"
 
-to_oct : _ -> Str
+to_oct : U64 -> U64
 to_oct = |var $num| {
-	if $num == 0 {
-		return "0"
-	}
-	var $digits = []
+	var $output = 0
+	var $place = 1
 	while $num > 0 {
-		$digits = $digits.append($num % 8)
+		$output = $output + ($num % 8) * $place
+		$place = $place * 10
 		$num = $num / 8
 	}
-	$digits.map(|d| d.to_str()).rev() |> Str.join_with("")
+	$output
 }
 
+State : U64
+
 Button := [
-	Single(U8),
+	Single(U64),
 	Multiply(U64),
 	Divide(U64),
-	Replace(U8, U8),
+	Replace(U64, U64),
 	Oct,
 	Bksp,
 ].{
 	is_eq : _
-	parser_single = Parser.const(|num| Single(num.to_u8_wrap()))
+	parser_single = Parser.const(|num| Single(num))
 		.skip(String.string("["))
 		.keep(String.digit)
 		.skip(String.string("]"))
@@ -50,7 +50,7 @@ Button := [
 		.keep(String.digits)
 		.skip(String.string("]"))
 
-	parser_replace = Parser.const(|left| |right| Replace(left.to_u8_wrap(), right.to_u8_wrap()))
+	parser_replace = Parser.const(|left| |right| Replace(left, right))
 		.skip(String.string("["))
 		.keep(String.digit)
 		.skip(String.string("->"))
@@ -69,24 +69,15 @@ Button := [
 		String.parse_str(parser_button, str)
 	}
 
-	transform : Button, Str -> Str
+	transform : Button, State -> State
 	transform = |button, input| {
 		match button {
-			Single(d) => if input == "0" {
-				d.to_str()
-			} else input.concat(d.to_str())
-			Multiply(x) => (u64_unwrap(input) * x).to_str()
-			Divide(x) => (u64_unwrap(input) / x).to_str()
-			Replace(d1, d2) => input.replace_each(d1.to_str(), d2.to_str())
-			Oct => u64_unwrap(input) |> to_oct
-			Bksp => {
-				out = input.drop_last_bytes(1) ?? crash "invalid last byte"
-				if out.is_empty() {
-					"0"
-				} else {
-					out
-				}
-			}
+			Single(d) => input * 10 + d
+			Multiply(x) => input * x
+			Divide(x) => input / x
+			Replace(d1, d2) => input.to_str().replace_each(d1.to_str(), d2.to_str()) |> u64_unwrap
+			Oct => input |> to_oct
+			Bksp => input / 10
 		}
 	}
 }
@@ -98,30 +89,29 @@ parse = |input| {
 	input.trim_end().split_on(" ").map_try(Button.from_str)
 }
 
-possible_numbers_1 : List(Button), U64, Str -> Set(Str)
-possible_numbers_1 = |buttons, n, start| {
-	var $answers = Set.single(start)
+possible_numbers_1 : List(Button), U64, State, Set(State) -> Set(State)
+possible_numbers_1 = |buttons, n, start, var $answers| {
 	if n == 0 {
 		return $answers
 	}
 	for button in buttons {
 		next = button.transform(start)
 		$answers = $answers.insert(next)
-		$answers = $answers.union(possible_numbers_1(buttons, n - 1, next))
+		$answers = possible_numbers_1(buttons, n - 1, next, $answers)
 	}
 	$answers
 }
 
 answer1 : Data -> U64
 answer1 = |data| {
-	possible_numbers_1(data, 3, "0").iter().map(u64_unwrap).sum()
+	possible_numbers_1(data, 3, 0, Set.single(0)).iter().sum()
 }
 
-possible_numbers_2 : List(Button), Str, Set(Str) -> Set(Str)
+possible_numbers_2 : List(Button), State, Set(State) -> Set(State)
 possible_numbers_2 = |buttons, at, var $visited| {
 	for button in buttons {
 		next = button.transform(at)
-		if next.count_utf8_bytes() < 5 and !$visited.contains(next) {
+		if next < 10000 and !$visited.contains(next) {
 			$visited = $visited.insert(next)
 			$visited = possible_numbers_2(buttons, next, $visited)
 		}
@@ -131,7 +121,7 @@ possible_numbers_2 = |buttons, at, var $visited| {
 
 answer2 : Data -> U64
 answer2 = |data| {
-	possible_numbers_2(data, "0", Set.single("0")).iter().map(u64_unwrap).sum()
+	possible_numbers_2(data, 0, Set.single(0)).iter().sum()
 }
 
 main! = |_args| {
