@@ -20,6 +20,7 @@ Instruction := [
 	Between(Bytes, Bytes),
 ].{
 	is_eq : _
+	to_hash : _
 
 	minus_parser = Parser.const(|_| Minus).keep(String.string("-"))
 	plus_parser = Parser.const(|_| Plus).keep(String.string("+"))
@@ -107,15 +108,9 @@ answer1 = |data| {
 	at(Dict.empty(), dict, shovel).get(shovel)
 }
 
-Instruction2 : [
-	At(I64, I64),
-	From(I64, I64, Bytes),
-	Between(Bytes, Bytes),
-	Before(Bytes, Bytes),
-	After(Bytes, Bytes),
-]
+Line : (Bytes, Instruction)
 
-all_instructions : Data -> Dict(Bytes, List(Instruction2))
+all_instructions : Data -> Dict(Bytes, List(Line))
 all_instructions = |data| {
 	append_to_list : Dict(a, List(b)), a, b -> Dict(a, List(b)) where [a.is_eq : a, a -> Bool, a.to_hash : a, Hasher -> Hasher]
 	append_to_list = |dict, elem, item| {
@@ -127,37 +122,139 @@ all_instructions = |data| {
 			},
 		)
 	}
-	$output : Dict(Bytes, List(Instruction2))
+
 	var $output = Dict.empty()
 	for (from, instruction) in data {
 		match instruction {
-			At(x, y) => {
-				$output = $output |> append_to_list(from, At(x, y))
+			At(_, _) => {
+				$output = $output |> append_to_list(from, (from, instruction))
 			}
-			From(dx, dy, to) => {
+			From(_, _, to) => {
 				$output = $output
-					|> append_to_list(from, From(dx, dy, to))
-					|> append_to_list(to, From(-dx, -dy, from))
+					|> append_to_list(from, (from, instruction))
+					|> append_to_list(to, (from, instruction))
 			}
 			Between(a, b) => {
 				$output = $output
-					|> append_to_list(from, Between(a, b))
-					|> append_to_list(a, Before(from, b))
-					|> append_to_list(b, After(a, from))
+					|> append_to_list(from, (from, instruction))
+					|> append_to_list(a, (from, instruction))
+					|> append_to_list(b, (from, instruction))
 			}
 		}
 	}
+	$output.map(
+		|_, lst| lst.sort_by(
+			|(_, instruction)| {
+				match instruction {
+					At(_, _) => 0
+					From(_, _, _) => 1
+					Between(_, _) => 2
+				}
+			},
+		),
+	)
+}
 
-	$output
+explore : { cache : Dict(Bytes, Point), instructions : Dict(Bytes, List(Line)), visited : Set(Line), at : Bytes, depth : U64 } -> {
+	cache : Dict(Bytes, Point),
+	got : Try(Point, [Incomplete]),
+	visited : Set(Line),
+}
+explore = |{ cache: var $cache, instructions, visited: var $visited, at, depth }| {
+	# if $cache.len() == 122 {
+	# 	dbg (depth, $visited.len())
+	# 	crash "HERE"
+	# }
+	match $cache.get(at) {
+		Ok(elem) => { cache: $cache, got: Ok(elem), visited: $visited }
+		Err(KeyNotFound) => {
+			lines = instructions.get(at) ?? crash "at '${Str.from_utf8_lossy(at)}' must be in instructions"
+			for (from, instruction) in lines {
+				if !$visited.contains((from, instruction)) {
+					$visited = $visited.insert((from, instruction))
+					match instruction {
+						At(x, y) => {
+							dbg ("FOUND", Str.from_utf8_lossy(at), "AT")
+							return { cache: $cache.insert(from, (x, y)), got: Ok((x, y)), visited: $visited }
+						}
+						From(dx, dy, other) => {
+							if other == at {
+								{ cache: $cache, visited: $visited, got } = explore({ cache: $cache, instructions, visited: $visited, at: from, depth: depth + 1 })
+								match got {
+									Ok((x, y)) => {
+										pos = (x + dx, y + dy)
+										dbg ("FOUND", Str.from_utf8_lossy(at), "FROM")
+										return { cache: $cache.insert(at, pos), visited: $visited, got: Ok(pos) }
+									}
+									Err(Incomplete) => {}
+								}
+							} else {
+								{ cache: $cache, visited: $visited, got } = explore({ cache: $cache, instructions, visited: $visited, at: other, depth: depth + 1 })
+								match got {
+									Ok((x, y)) => {
+										pos = (x - dx, y - dy)
+										dbg ("FOUND", Str.from_utf8_lossy(at), "FROM")
+										return { cache: $cache.insert(at, pos), visited: $visited, got: Ok(pos) }
+									}
+									Err(Incomplete) => {}
+								}
+							}
+						}
+						Between(a, b) => {
+							if from == at {
+								{ cache: $cache, visited: $visited, got: at1 } = explore({ cache: $cache, instructions, visited: $visited, at: a, depth: depth + 1 })
+								{ cache: $cache, visited: $visited, got: at2 } = explore({ cache: $cache, instructions, visited: $visited, at: b, depth: depth + 1 })
+								match (at1, at2) {
+									(Ok((x1, y1)), Ok((x2, y2))) => {
+										pos = ((x1 + x2) / 2, (y1 + y2) / 2)
+										dbg ("FOUND", Str.from_utf8_lossy(at), "BETWEEN")
+										return { cache: $cache.insert(at, pos), visited: $visited, got: Ok(pos) }
+									}
+									_ => {}
+								}
+							} else if a == at {
+								{ cache: $cache, visited: $visited, got: at1 } = explore({ cache: $cache, instructions, visited: $visited, at: from, depth: depth + 1 })
+								{ cache: $cache, visited: $visited, got: at2 } = explore({ cache: $cache, instructions, visited: $visited, at: b, depth: depth + 1 })
+								match (at1, at2) {
+									(Ok((x1, y1)), Ok((x2, y2))) => {
+										dx = x1 - x2
+										dy = y1 - y2
+										pos = (x1 + dx, y1 + dy)
+										dbg ("FOUND", Str.from_utf8_lossy(at), "BETWEEN")
+										return { cache: $cache.insert(at, pos), visited: $visited, got: Ok(pos) }
+									}
+									_ => {}
+								}
+							} else {
+								{ cache: $cache, visited: $visited, got: at1 } = explore({ cache: $cache, instructions, visited: $visited, at: a, depth: depth + 1 })
+								{ cache: $cache, visited: $visited, got: at2 } = explore({ cache: $cache, instructions, visited: $visited, at: from, depth: depth + 1 })
+								match (at1, at2) {
+									(Ok((x1, y1)), Ok((x2, y2))) => {
+										dx = x2 - x1
+										dy = y2 - y1
+										pos = (x1 + dx, y1 + dy)
+										dbg ("FOUND", Str.from_utf8_lossy(at), "BETWEEN")
+										return { cache: $cache.insert(at, pos), visited: $visited, got: Ok(pos) }
+									}
+									_ => {}
+								}
+							}
+						}
+					}
+					$visited = $visited # .remove((from, instruction))
+				}
+			}
+			{ cache: $cache, got: Err(Incomplete), visited: $visited }
+		}
+	}
 }
 
 answer2 : Data -> Try((I64, I64), _)
 answer2 = |data| {
-	# WIP: not working, need to reverse instructions and handle multiple entries somehow
-	dict = Dict.from_list(data)
-	target = "X".to_utf8()
+	dict = all_instructions(data)
+	target = "KNBPHD".to_utf8()
 
-	at(Dict.empty(), dict, target).get(target)
+	explore({ cache: Dict.empty(), instructions: dict, at: target, visited: Set.empty(), depth: 0 }).got
 }
 
 main! = |_args| {

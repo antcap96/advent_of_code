@@ -1,0 +1,230 @@
+── ● duplicate definition ────────────────────────────────────── main.roc:168:70
+
+The name at is being redeclared here.
+
+explore = |{ cache: var $cache, instructions, visited: var $visited, at }| {
+                                                                     ^^
+
+In this scope, at was already defined in main.roc:95:1.
+
+at = |cache, data, elem| {
+^^
+
+── ● `dbg` in optimized build ─────────────────────────────────── main.roc:178:8
+
+This optimized build was compiled from a dbg statement.
+
+dbg ("FOUND", Str.from_utf8_lossy(at), "AT")
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Builds with --opt=speed keep dbg output, but dbg is intended for debugging.
+
+To build for debugging, use --opt=dev.
+
+── ● `dbg` in optimized build ────────────────────────────────── main.roc:187:11
+
+This optimized build was compiled from a dbg statement.
+
+dbg ("FOUND", Str.from_utf8_lossy(at), "FROM")
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Builds with --opt=speed keep dbg output, but dbg is intended for debugging.
+
+To build for debugging, use --opt=dev.
+
+── ● `dbg` in optimized build ────────────────────────────────── main.roc:197:11
+
+This optimized build was compiled from a dbg statement.
+
+dbg ("FOUND", Str.from_utf8_lossy(at), "FROM")
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Builds with --opt=speed keep dbg output, but dbg is intended for debugging.
+
+To build for debugging, use --opt=dev.
+
+── ● `dbg` in optimized build ────────────────────────────────── main.roc:211:11
+
+This optimized build was compiled from a dbg statement.
+
+dbg ("FOUND", Str.from_utf8_lossy(at), "BETWEEN")
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Builds with --opt=speed keep dbg output, but dbg is intended for debugging.
+
+To build for debugging, use --opt=dev.
+
+── ● `dbg` in optimized build ────────────────────────────────── main.roc:224:11
+
+This optimized build was compiled from a dbg statement.
+
+dbg ("FOUND", Str.from_utf8_lossy(at), "BETWEEN")
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Builds with --opt=speed keep dbg output, but dbg is intended for debugging.
+
+To build for debugging, use --opt=dev.
+
+── ● `dbg` in optimized build ────────────────────────────────── main.roc:237:11
+
+This optimized build was compiled from a dbg statement.
+
+dbg ("FOUND", Str.from_utf8_lossy(at), "BETWEEN")
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Builds with --opt=speed keep dbg output, but dbg is intended for debugging.
+
+To build for debugging, use --opt=dev.
+
+── 0 errors and 7 warnings ──────────────────────────────────────────── main.roc
+
+[ROC DBG] ("FOUND", "DDJ", "AT")
+[ROC DBG] ("FOUND", "MCPR", "FROM")
+[ROC DBG] ("FOUND", "DVJ", "FROM")
+[ROC DBG] ("FOUND", "CT", "FROM")
+[ROC DBG] ("FOUND", "WW", "FROM")
+[ROC DBG] ("FOUND", "FDW", "FROM")
+[ROC DBG] ("FOUND", "VWN", "AT")
+[ROC DBG] ("FOUND", "DBCVPB", "AT")
+[ROC DBG] ("FOUND", "PFRJRG", "FROM")
+[ROC DBG] ("FOUND", "NCNN", "FROM")
+[ROC DBG] ("FOUND", "BVRNKP", "AT")
+[ROC DBG] ("FOUND", "TP", "AT")
+[ROC DBG] ("FOUND", "JGWFSS", "FROM")
+[ROC DBG] ("FOUND", "BH", "FROM")
+[ROC DBG] ("FOUND", "GGQ", "AT")
+[ROC DBG] ("FOUND", "SRJBKQ", "AT")
+[ROC DBG] ("FOUND", "NBKHHK", "BETWEEN")
+[ROC DBG] ("FOUND", "CJPTB", "AT")
+[ROC DBG] ("FOUND", "FDHSBW", "BETWEEN")
+[ROC DBG] ("FOUND", "PRWTMH", "FROM")
+[ROC DBG] ("FOUND", "CRTW", "AT")
+[ROC DBG] ("FOUND", "TVBWP", "AT")
+[ROC DBG] ("FOUND", "SCPJM", "AT")
+[ROC DBG] ("FOUND", "KH", "AT")
+[ROC DBG] ("FOUND", "NSPT", "FROM")
+[ROC DBG] ("FOUND", "QMHNH", "FROM")
+[ROC DBG] ("FOUND", "DNTNK", "FROM")
+[ROC DBG] ("FOUND", "JPKVH", "FROM")
+[ROC DBG] ("FOUND", "RWJB", "AT")
+[ROC DBG] ("FOUND", "TSPST", "AT")
+[ROC DBG] ("FOUND", "SBVC", "AT")
+[ROC DBG] ("FOUND", "GCPSFF", "AT")
+[ROC DBG] ("FOUND", "MWCBW", "FROM")
+[ROC DBG] ("FOUND", "WRWBQ", "AT")
+[ROC DBG] ("FOUND", "CQTD", "BETWEEN")
+[ROC DBG] ("FOUND", "DWF", "AT")
+[ROC DBG] ("FOUND", "TBHFF", "FROM")
+[ROC DBG] ("FOUND", "KV", "AT")
+[ROC DBG] ("FOUND", "GMRMM", "BETWEEN")
+[ROC DBG] ("FOUND", "BNPD", "AT")
+[ROC DBG] ("FOUND", "VPJRW", "AT")
+[ROC DBG] ("FOUND", "RW", "AT")
+[ROC DBG] ("FOUND", "TCS", "BETWEEN")
+[ROC DBG] ("FOUND", "GWWNC", "AT")
+[ROC DBG] ("FOUND", "BVHDTQ", "FROM")
+[ROC DBG] ("FOUND", "WB", "AT")
+[ROC DBG] ("FOUND", "BJF", "FROM")
+[ROC DBG] ("FOUND", "QFNTM", "FROM")
+[ROC DBG] ("FOUND", "VH", "AT")
+[ROC DBG] ("FOUND", "CMQJ", "FROM")
+[ROC DBG] ("FOUND", "DFCSC", "AT")
+[ROC DBG] ("FOUND", "TJR", "FROM")
+[ROC DBG] ("FOUND", "BNH", "FROM")
+[ROC DBG] ("FOUND", "JJB", "AT")
+[ROC DBG] ("FOUND", "PQSRH", "AT")
+[ROC DBG] ("FOUND", "KCWK", "FROM")
+[ROC DBG] ("FOUND", "MPDH", "FROM")
+[ROC DBG] ("FOUND", "VJ", "FROM")
+[ROC DBG] ("FOUND", "DVQHKJ", "FROM")
+[ROC DBG] ("FOUND", "RMTD", "FROM")
+[ROC DBG] ("FOUND", "TBQCS", "FROM")
+[ROC DBG] ("FOUND", "CNJNJ", "FROM")
+[ROC DBG] ("FOUND", "BFKP", "AT")
+[ROC DBG] ("FOUND", "SGNGRR", "AT")
+[ROC DBG] ("FOUND", "MHB", "BETWEEN")
+[ROC DBG] ("FOUND", "JJBS", "FROM")
+[ROC DBG] ("FOUND", "MT", "FROM")
+[ROC DBG] ("FOUND", "GBPP", "BETWEEN")
+[ROC DBG] ("FOUND", "TC", "AT")
+[ROC DBG] ("FOUND", "FMNNW", "FROM")
+[ROC DBG] ("FOUND", "VTW", "FROM")
+[ROC DBG] ("FOUND", "CQ", "FROM")
+[ROC DBG] ("FOUND", "QSFN", "FROM")
+[ROC DBG] ("FOUND", "MFCB", "FROM")
+[ROC DBG] ("FOUND", "VMJM", "FROM")
+[ROC DBG] ("FOUND", "VMWHH", "FROM")
+[ROC DBG] ("FOUND", "QBR", "FROM")
+[ROC DBG] ("FOUND", "JK", "AT")
+[ROC DBG] ("FOUND", "GSBWR", "FROM")
+[ROC DBG] ("FOUND", "WCJJ", "FROM")
+[ROC DBG] ("FOUND", "RWDCH", "FROM")
+[ROC DBG] ("FOUND", "CWVNV", "FROM")
+[ROC DBG] ("FOUND", "RSGDTG", "AT")
+[ROC DBG] ("FOUND", "HCJW", "AT")
+[ROC DBG] ("FOUND", "GMPF", "AT")
+[ROC DBG] ("FOUND", "MTHT", "FROM")
+[ROC DBG] ("FOUND", "RVTRKM", "FROM")
+[ROC DBG] ("FOUND", "SCMVD", "AT")
+[ROC DBG] ("FOUND", "NB", "FROM")
+[ROC DBG] ("FOUND", "SRWVP", "AT")
+[ROC DBG] ("FOUND", "VNFRC", "AT")
+[ROC DBG] ("FOUND", "GRHT", "FROM")
+[ROC DBG] ("FOUND", "DMRFPN", "BETWEEN")
+[ROC DBG] ("FOUND", "HHFBNH", "BETWEEN")
+[ROC DBG] ("FOUND", "QRTDJN", "AT")
+[ROC DBG] ("FOUND", "HHG", "FROM")
+[ROC DBG] ("FOUND", "MK", "AT")
+[ROC DBG] ("FOUND", "RNPPG", "AT")
+[ROC DBG] ("FOUND", "HKMC", "AT")
+[ROC DBG] ("FOUND", "KFMQFB", "FROM")
+[ROC DBG] ("FOUND", "DPKMC", "FROM")
+[ROC DBG] ("FOUND", "MDTMB", "AT")
+[ROC DBG] ("FOUND", "MB", "AT")
+[ROC DBG] ("FOUND", "PCW", "AT")
+[ROC DBG] ("FOUND", "CCGC", "FROM")
+[ROC DBG] ("FOUND", "WGGF", "FROM")
+[ROC DBG] ("FOUND", "FNHQG", "BETWEEN")
+[ROC DBG] ("FOUND", "CTRC", "FROM")
+[ROC DBG] ("FOUND", "PTTJQN", "AT")
+[ROC DBG] ("FOUND", "KB", "FROM")
+[ROC DBG] ("FOUND", "WGK", "AT")
+[ROC DBG] ("FOUND", "GPDJ", "AT")
+[ROC DBG] ("FOUND", "RJHJKC", "AT")
+[ROC DBG] ("FOUND", "QVPNT", "FROM")
+[ROC DBG] ("FOUND", "PGVH", "AT")
+[ROC DBG] ("FOUND", "DBVWDD", "AT")
+[ROC DBG] ("FOUND", "TBKDRJ", "AT")
+[ROC DBG] ("FOUND", "PJWBS", "BETWEEN")
+[ROC DBG] ("FOUND", "JFM", "AT")
+[ROC DBG] ("FOUND", "WCBHM", "AT")
+[ROC DBG] ("FOUND", "HCHC", "AT")
+[ROC DBG] ("FOUND", "NNQW", "FROM")
+[ROC DBG] ("FOUND", "PTMKP", "FROM")
+[ROC DBG] ("FOUND", "SHJ", "FROM")
+[ROC DBG] ("FOUND", "DBVQGB", "FROM")
+[ROC DBG] ("FOUND", "PTSGWK", "FROM")
+[ROC DBG] ("FOUND", "MPCBD", "FROM")
+[ROC DBG] ("FOUND", "SJWCFF", "FROM")
+[ROC DBG] ("FOUND", "FKKSB", "FROM")
+[ROC DBG] ("FOUND", "KN", "AT")
+[ROC DBG] ("FOUND", "GF", "AT")
+[ROC DBG] ("FOUND", "QP", "BETWEEN")
+[ROC DBG] ("FOUND", "WDS", "FROM")
+[ROC DBG] ("FOUND", "HJM", "FROM")
+[ROC DBG] ("FOUND", "NDDK", "FROM")
+[ROC DBG] ("FOUND", "RQCMSK", "FROM")
+[ROC DBG] ("FOUND", "GPDTP", "FROM")
+[ROC DBG] ("FOUND", "GNSB", "AT")
+[ROC DBG] ("FOUND", "NGSGP", "AT")
+[ROC DBG] ("FOUND", "NPQD", "BETWEEN")
+[ROC DBG] ("FOUND", "HTW", "FROM")
+[ROC DBG] ("FOUND", "WHMNT", "FROM")
+[ROC DBG] ("FOUND", "BDFG", "FROM")
+[ROC DBG] ("FOUND", "DMH", "FROM")
+[ROC DBG] ("FOUND", "GTWWG", "FROM")
+[ROC DBG] ("FOUND", "TMQ", "AT")
+[ROC DBG] ("FOUND", "GJNS", "FROM")
+[ROC DBG] ("FOUND", "BN", "FROM")
+[ROC DBG] ("FOUND", "WN", "AT")
+[ROC DBG] ("FOUND", "PQKHRB", "FROM")
