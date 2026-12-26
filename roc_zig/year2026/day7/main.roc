@@ -155,16 +155,125 @@ all_instructions = |data| {
 	)
 }
 
-explore : { cache : Dict(Bytes, Point), instructions : Dict(Bytes, List(Line)), visited : Set(Line), at : Bytes, depth : U64 } -> {
-	cache : Dict(Bytes, Point),
-	got : Try(Point, [Incomplete]),
-	visited : Set(Line),
+from_between = |dict, a, b| {
+	match dict.get(a) {
+		Ok(lst) => {
+			for row in lst {
+				match row {
+					(from, From(x, y, to)) => {
+						if to == b {
+							return Ok((x, y))
+						} else if from == b {
+							return Ok((-x, -y))
+						} else {}
+					}
+					_ => {}
+
+				}
+			}
+		}
+		_ => {}
+	}
+	Err(No)
 }
+
+extra_shifts : Data -> List(_)
+extra_shifts = |instructions| {
+	dict = all_instructions(instructions)
+	var $output = []
+	for (from1, i1) in instructions {
+		for (from2, i2) in instructions {
+			if from1 != from2 {
+				if i1 == i2 {
+					dbg (Str.from_utf8_lossy(from1), Str.from_utf8_lossy(from2))
+				}
+				match (i1, i2) {
+					(Between(a1, b1), Between(a2, b2)) => {
+						{
+							d1 = from_between(dict, a1, a2)
+							d2 = from_between(dict, b1, b2)
+							if d1 == d2 {
+								match d1 {
+									Ok((x, y)) => {
+										$output = $output.append((from1, From(x, y, from2)))
+									}
+									_ => {}
+								}
+							}
+						}
+						{
+							d1 = from_between(dict, a1, b2)
+							d2 = from_between(dict, b1, a2)
+							if d1 == d2 {
+								match d1 {
+									Ok((x, y)) => {
+										$output = $output.append((from1, From(x, y, from2)))
+									}
+									_ => {}
+								}
+							}
+						}
+					}
+					_ => {}
+				}
+			}
+		}
+	}
+	$output
+}
+
+loop = |instructions| {
+	var $prev = 1
+	var $cache = Dict.empty()
+	while $prev != $cache.len() {
+		$prev = $cache.len()
+		dbg $cache.len()
+		for (from, instruction) in instructions {
+			match instruction {
+				At(x, y) => {
+					$cache = $cache.insert(from, (x, y))
+				}
+				From(dx, dy, other) => {
+					match ($cache.get(from), $cache.get(other)) {
+						(Ok((x, y)), Err(KeyNotFound)) => {
+							pos = (x - dx, y - dy)
+							$cache = $cache.insert(other, pos)
+						}
+						(Err(KeyNotFound), Ok((x, y))) => {
+							pos = (x + dx, y + dy)
+							$cache = $cache.insert(from, pos)
+						}
+						_ => {}
+					}
+				}
+				Between(a, b) => {
+					match ($cache.get(from), $cache.get(a), $cache.get(b)) {
+						(Err(KeyNotFound), Ok((xa, ya)), Ok((xb, yb))) => {
+							pos = ((xa + xb) / 2, (ya + yb) / 2)
+							$cache = $cache.insert(from, pos)
+						}
+						(Ok((xfrom, yfrom)), Err(KeyNotFound), Ok((xb, yb))) => {
+							dx = xfrom - xb
+							dy = yfrom - yb
+							pos = (xfrom + dx, yfrom + dy)
+							$cache = $cache.insert(a, pos)
+						}
+						(Ok((xfrom, yfrom)), Ok((xa, ya)), Err(KeyNotFound)) => {
+							dx = xfrom - xa
+							dy = yfrom - ya
+							pos = (xfrom + dx, yfrom + dy)
+							$cache = $cache.insert(b, pos)
+						}
+						_ => {}
+					}
+				}
+			}
+		}
+	}
+	$cache
+}
+
 explore = |{ cache: var $cache, instructions, visited: var $visited, at, depth }| {
-	# if $cache.len() == 122 {
-	# 	dbg (depth, $visited.len())
-	# 	crash "HERE"
-	# }
 	match $cache.get(at) {
 		Ok(elem) => { cache: $cache, got: Ok(elem), visited: $visited }
 		Err(KeyNotFound) => {
@@ -251,10 +360,14 @@ explore = |{ cache: var $cache, instructions, visited: var $visited, at, depth }
 
 answer2 : Data -> Try((I64, I64), _)
 answer2 = |data| {
-	dict = all_instructions(data)
-	target = "KNBPHD".to_utf8()
-
-	explore({ cache: Dict.empty(), instructions: dict, at: target, visited: Set.empty(), depth: 0 }).got
+	target = "X".to_utf8()
+	x = loop(data.concat(extra_shifts(data)))
+	# dbg extra_shifts(data).map(
+	# 	|(from, From(x, y, to))| {
+	# 		(Str.from_utf8_lossy(from), From(x, y, Str.from_utf8_lossy(to)))
+	# 	},
+	# )
+	x.get(target)
 }
 
 main! = |_args| {
