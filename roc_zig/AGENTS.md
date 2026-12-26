@@ -14,12 +14,12 @@ Look up APIs in these local sources rather than fetching them from GitHub.
   Resolve this path once, at the start of the session, before the first builtin lookup. From then on use the
   resolved literal path in every Read/Grep call; never re-run the `ls` lookup or embed it in a command
   substitution (`$(ls -t ...)`), since each of those needs manual approval.
-- Platform basic-cli 0.28.1, one file per module (`Path.roc`, `File.roc`, `Stdout.roc`, `Stdin.roc`,
+- Platform basic-cli 0.29.0, one file per module (`Path.roc`, `File.roc`, `Stdout.roc`, `Stdin.roc`,
   `Env.roc`, `Cmd.roc`, `IOErr.roc`, `OsStr.roc`, `Http.roc`, `Utc.roc`, ...):
   `/home/antonioppc/.cache/roc/packages/7brgwR8YUqfeGrkdfF1V4GPPN7DnP7ftqub9KcrTEZtr/`
-- Package roc-parser 1.0.2 (`Parser.roc`, `String.roc`, `CSV.roc`, ...), used by year2020 day2 and day7:
-  `/home/antonioppc/.cache/roc/packages/FrnJ4RGDKpQyoDyESNoBwFNviY4ZGbMVLnUjW9tvSRjk/`
+- Package roc-parser 8.0.0 (`Parser.roc`, `CSV.roc`, `Diagnostic.roc`, ...):
+  `/home/antonioppc/.cache/roc/packages/QPjv6NUUjYwRwr35Xfj1pjfTLRMre7ZnWq2zyQpxs7M/`
 
 Package folders are named after the content hash in their URL, so they change when a dependency version changes.
 
-The local `package/` depends on basic-cli 0.28.1, so every app that imports it must use exactly that platform URL.
+The local `package/` depends on basic-cli 0.29.0, so every app that imports it must use exactly that platform URL.

@@ -1,6 +1,6 @@
 app [main!] {
 	aoc: "../../package/main.roc",
-	pf: platform "https://github.com/roc-lang/basic-cli/releases/download/0.28.1/7brgwR8YUqfeGrkdfF1V4GPPN7DnP7ftqub9KcrTEZtr.tar.zst",
+	pf: platform "https://github.com/roc-lang/basic-cli/releases/download/0.29.0/9WyaGWRAjfxQYBS6Q1BkXR3F1mauDvLUzQDaQmLVAWWC.tar.zst",
 }
 
 import pf.Path
@@ -69,12 +69,8 @@ main! = |_args| {
 
 # Tests
 
-ans1 = |str| parse(str).map_ok(answer1)
+expect answer1(parse("2x3x4")?) == 58
+expect answer1(parse("1x1x10")?) == 43
 
-expect ans1("2x3x4") == Ok(58)
-expect ans1("1x1x10") == Ok(43)
-
-ans2 = |str| parse(str).map_ok(answer2)
-
-expect ans2("2x3x4") == Ok(34)
-expect ans2("1x1x10") == Ok(14)
+expect answer2(parse("2x3x4")?) == 34
+expect answer2(parse("1x1x10")?) == 14

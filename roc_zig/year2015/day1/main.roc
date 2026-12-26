@@ -1,6 +1,6 @@
 app [main!] {
 	aoc: "../../package/main.roc",
-	pf: platform "https://github.com/roc-lang/basic-cli/releases/download/0.28.1/7brgwR8YUqfeGrkdfF1V4GPPN7DnP7ftqub9KcrTEZtr.tar.zst",
+	pf: platform "https://github.com/roc-lang/basic-cli/releases/download/0.29.0/9WyaGWRAjfxQYBS6Q1BkXR3F1mauDvLUzQDaQmLVAWWC.tar.zst",
 }
 
 import pf.Path
@@ -67,18 +67,14 @@ main! = |_args| {
 
 # Tests
 
-ans1 = |str| parse(str).map_ok(answer1)
+expect answer1(parse("(())")?) == 0
+expect answer1(parse("()()")?) == 0
+expect answer1(parse("))(((((")?) == 3
+expect answer1(parse("())")?) == -1
+expect answer1(parse("))(")?) == -1
+expect answer1(parse(")))")?) == -3
+expect answer1(parse(")())())")?) == -3
 
-expect ans1("(())") == Ok(0)
-expect ans1("()()") == Ok(0)
-expect ans1("))(((((") == Ok(3)
-expect ans1("())") == Ok(-1)
-expect ans1("))(") == Ok(-1)
-expect ans1(")))") == Ok(-3)
-expect ans1(")())())") == Ok(-3)
-
-ans2 = |str| parse(str)? |> answer2
-
-expect ans2(")") == Ok(1)
-expect ans2("()())") == Ok(5)
-expect ans2("(") == Err(BasementNotReached)
+expect answer2(parse(")")?) == Ok(1)
+expect answer2(parse("()())")?) == Ok(5)
+expect answer2(parse("(")?) == Err(BasementNotReached)

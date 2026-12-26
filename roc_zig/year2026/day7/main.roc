@@ -1,13 +1,12 @@
 app [main!] {
 	aoc: "../../package/main.roc",
-	parser: "https://github.com/lukewilliamboswell/roc-parser/releases/download/1.0.2/FrnJ4RGDKpQyoDyESNoBwFNviY4ZGbMVLnUjW9tvSRjk.tar.zst",
-	pf: platform "https://github.com/roc-lang/basic-cli/releases/download/0.28.1/7brgwR8YUqfeGrkdfF1V4GPPN7DnP7ftqub9KcrTEZtr.tar.zst",
+	parser: "https://github.com/lukewilliamboswell/roc-parser/releases/download/8.0.0/QPjv6NUUjYwRwr35Xfj1pjfTLRMre7ZnWq2zyQpxs7M.tar.zst",
+	pf: platform "https://github.com/roc-lang/basic-cli/releases/download/0.29.0/9WyaGWRAjfxQYBS6Q1BkXR3F1mauDvLUzQDaQmLVAWWC.tar.zst",
 }
 
 import pf.Path
 import pf.Stdout
 import parser.Parser
-import parser.String
 import aoc.Aoc
 
 Bytes : List(U8)
@@ -22,8 +21,8 @@ Instruction := [
 	is_eq : _
 	to_hash : _
 
-	minus_parser = Parser.const(|_| Minus).keep(String.string("-"))
-	plus_parser = Parser.const(|_| Plus).keep(String.string("+"))
+	minus_parser = Parser.const(|_| Minus).keep(Parser.Utf8.string("-"))
+	plus_parser = Parser.const(|_| Plus).keep(Parser.Utf8.string("+"))
 	sign_parser = Parser.one_of([minus_parser, plus_parser])
 
 	name_parser = Parser.chomp_while(|c| c != ' ')
@@ -33,36 +32,36 @@ Instruction := [
 			Plus => num.to_i64_wrap()
 			Minus => -num.to_i64_wrap()
 		},
-	).keep(sign_parser).keep(String.digits)
+	).keep(sign_parser).keep(Parser.Utf8.digits({}))
 
 	at_parser = Parser.const(|x| |y| At(x.to_i64_wrap(), y.to_i64_wrap()))
-		.skip(String.string("at "))
-		.keep(String.digits)
-		.skip(String.string(","))
-		.keep(String.digits)
+		.skip(Parser.Utf8.string("at "))
+		.keep(Parser.Utf8.digits({}))
+		.skip(Parser.Utf8.string(","))
+		.keep(Parser.Utf8.digits({}))
 
 	from_parser = Parser.const(|x| |y| |name| From(x, y, name))
 		.keep(signed_number_parser)
-		.skip(String.string(","))
+		.skip(Parser.Utf8.string(","))
 		.keep(signed_number_parser)
-		.skip(String.string(" from "))
+		.skip(Parser.Utf8.string(" from "))
 		.keep(name_parser)
 
 	between_parser = Parser.const(|a| |b| Between(a, b))
-		.skip(String.string("between "))
+		.skip(Parser.Utf8.string("between "))
 		.keep(name_parser)
-		.skip(String.string(" and "))
+		.skip(Parser.Utf8.string(" and "))
 		.keep(name_parser)
 
-	instruction_parser : Parser(_, Instruction)
+	instruction_parser : Parser(_, Instruction, _)
 	instruction_parser = Parser.one_of([at_parser, from_parser, between_parser])
 
 	line_parser = Parser.const(|name| |instruction| (name, instruction))
 		.keep(name_parser)
-		.skip(String.string(" is "))
+		.skip(Parser.Utf8.string(" is "))
 		.keep(instruction_parser)
 
-	parse_line = |line| String.parse_str(line_parser, line)
+	parse_line = |line| Parser.parse_str(line_parser, line)
 }
 
 Data : List((Bytes, Instruction))
@@ -77,22 +76,22 @@ find = |var $cache, data, elem| {
 	match instruction {
 		At(x, y) => $cache.insert(elem, (x, y))
 		From(dx, dy, other) => {
-			$cache = at($cache, data, other)
+			$cache = at_($cache, data, other)
 			(x, y) = $cache.get(other) ?? crash "maybe here"
 			$cache.insert(elem, (x + dx, y + dy))
 		}
 		Between(a, b) => {
-			$cache = at($cache, data, a)
+			$cache = at_($cache, data, a)
 			(x1, y1) = $cache.get(a) ?? crash "maybe here"
-			$cache = at($cache, data, b)
+			$cache = at_($cache, data, b)
 			(x2, y2) = $cache.get(b) ?? crash "maybe here"
 			$cache.insert(elem, ((x1 + x2) / 2, (y1 + y2) / 2))
 		}
 	}
 }
 
-at : Dict(Bytes, Point), Dict(Bytes, Instruction), Bytes -> Dict(Bytes, Point)
-at = |cache, data, elem| {
+at_ : Dict(Bytes, Point), Dict(Bytes, Instruction), Bytes -> Dict(Bytes, Point)
+at_ = |cache, data, elem| {
 	if cache.contains(elem) {
 		cache
 	} else {
@@ -105,7 +104,7 @@ answer1 = |data| {
 	dict = Dict.from_list(data)
 	shovel = "SHOVEL".to_utf8()
 
-	at(Dict.empty(), dict, shovel).get(shovel)
+	at_(Dict.empty(), dict, shovel).get(shovel)
 }
 
 Line : (Bytes, Instruction)

@@ -1,40 +1,33 @@
 app [main!] {
-	parser: "https://github.com/lukewilliamboswell/roc-parser/releases/download/1.0.2/FrnJ4RGDKpQyoDyESNoBwFNviY4ZGbMVLnUjW9tvSRjk.tar.zst",
-	pf: platform "https://github.com/roc-lang/basic-cli/releases/download/0.28.1/7brgwR8YUqfeGrkdfF1V4GPPN7DnP7ftqub9KcrTEZtr.tar.zst",
+	parser: "https://github.com/lukewilliamboswell/roc-parser/releases/download/8.0.0/QPjv6NUUjYwRwr35Xfj1pjfTLRMre7ZnWq2zyQpxs7M.tar.zst",
+	pf: platform "https://github.com/roc-lang/basic-cli/releases/download/0.29.0/9WyaGWRAjfxQYBS6Q1BkXR3F1mauDvLUzQDaQmLVAWWC.tar.zst",
 }
 
 import pf.Stdout
 import parser.Parser
-import parser.String
 import "../../../inputs/2020/day2.txt" as input : Str
 
 Policy : { key : U8, first : U64, second : U64 }
 
 Entry : { policy : Policy, password : Str }
 
-policy_parser : Parser.Parser(_, Policy)
+policy_parser : Parser.Parser(_, Policy, _)
 policy_parser = Parser.const(|first| |second| |key| { key, first, second })
-	.keep(String.digits)
-	.skip(String.string("-"))
-	.keep(String.digits)
-	.skip(String.string(" "))
-	.keep(String.any_codeunit)
+	.keep(Parser.Utf8.digits({}))
+	.skip(Parser.Utf8.string("-"))
+	.keep(Parser.Utf8.digits({}))
+	.skip(Parser.Utf8.string(" "))
+	.keep(Parser.Utf8.any_codeunit({}))
 
-entry_parser : Parser.Parser(_, Entry)
+entry_parser : Parser.Parser(_, Entry, _)
 entry_parser = Parser.const(|policy| |password| { policy, password })
 	.keep(policy_parser)
-	.skip(String.string(": "))
-	.keep(String.any_string)
+	.skip(Parser.Utf8.string(": "))
+	.keep(Parser.Utf8.rest_str({}))
 
 parse_entry : Str -> Try(Entry, _)
 parse_entry = |str|
-	String.parse_str(entry_parser, str).map_err(
-		|err|
-			match err {
-				ParsingFailure(s) => ParsingFailure(s)
-				ParsingIncomplete(s) => ParsingIncomplete(s)
-			},
-	)
+	Parser.parse_str(entry_parser, str)
 
 parse_input : Str -> Try((List(Entry)), _)
 parse_input = |str| {

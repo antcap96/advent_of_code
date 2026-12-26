@@ -44,6 +44,7 @@
       devShells.${system}.default = pkgs.mkShell {
         packages = [
           roc # latest roc nightly (see roc-pin.json)
+          pkgs.just # command runner for the justfile
         ];
       };
     };

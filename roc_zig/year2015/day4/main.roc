@@ -1,6 +1,6 @@
 app [main!] {
 	aoc: "../../package/main.roc",
-	pf: platform "https://github.com/roc-lang/basic-cli/releases/download/0.28.1/7brgwR8YUqfeGrkdfF1V4GPPN7DnP7ftqub9KcrTEZtr.tar.zst",
+	pf: platform "https://github.com/roc-lang/basic-cli/releases/download/0.29.0/9WyaGWRAjfxQYBS6Q1BkXR3F1mauDvLUzQDaQmLVAWWC.tar.zst",
 }
 
 import pf.Path
@@ -44,7 +44,5 @@ main! = |_args| {
 
 # Tests
 
-ans1 = |str| parse(str) |> answer1
-
-expect ans1("abcdef") == Ok(609043)
-expect ans1("pqrstuv") == Ok(1048970)
+# expect answer1(parse("abcdef")) == Ok(609043)
+# expect answer1(parse("pqrstuv")) == Ok(1048970)

@@ -1,11 +1,10 @@
 app [main!] {
-	parser: "https://github.com/lukewilliamboswell/roc-parser/releases/download/1.0.2/FrnJ4RGDKpQyoDyESNoBwFNviY4ZGbMVLnUjW9tvSRjk.tar.zst",
-	pf: platform "https://github.com/roc-lang/basic-cli/releases/download/0.28.1/7brgwR8YUqfeGrkdfF1V4GPPN7DnP7ftqub9KcrTEZtr.tar.zst",
+	parser: "https://github.com/lukewilliamboswell/roc-parser/releases/download/8.0.0/QPjv6NUUjYwRwr35Xfj1pjfTLRMre7ZnWq2zyQpxs7M.tar.zst",
+	pf: platform "https://github.com/roc-lang/basic-cli/releases/download/0.29.0/9WyaGWRAjfxQYBS6Q1BkXR3F1mauDvLUzQDaQmLVAWWC.tar.zst",
 }
 
 import pf.Stdout
 import parser.Parser
-import parser.String
 import "../../../inputs/2020/day7.txt" as input : Str
 
 Content : { amount : U64, bag : Str }
@@ -14,15 +13,15 @@ Rule : { bag : Str, content : [Contains(List(Content)), Empty] }
 
 Data : Dict(Str, [Contains(List(Content)), Empty])
 
-pair_word_parser : Parser(_, Str)
-pair_word_parser = Parser.build_primitive_parser(
+pair_word_parser : Parser(_, Str, _)
+pair_word_parser = Parser.custom(
 	|var $s| {
 		($s, w1) = match List.split_first($s, ' ') {
 			Ok({ after, before }) => {
 				(after, before)
 			}
 			Err(_) => {
-				return Err(ParsingFailure("Missing first space"))
+				return Err(ParseError(Parser.Diagnostic.{ problem: MissingFirstSpace, location: InputOffset(0), path: [] }))
 			}
 		}
 		($s, w2) = match List.split_first($s, ' ') {
@@ -30,49 +29,41 @@ pair_word_parser = Parser.build_primitive_parser(
 				(after, before)
 			}
 			Err(_) => {
-				return Err(ParsingFailure("Missing second space"))
+				return Err(ParseError(Parser.Diagnostic.{ problem: MissingSecondSpace, location: InputOffset(0), path: [] }))
 			}
 		}
-		Ok({ val: Str.from_utf8_lossy(List.join([w1, [' '], w2])), input: $s })
+		Ok({ value: Str.from_utf8_lossy(List.join([w1, [' '], w2])), rest: $s })
 	},
 )
 
-bag_amount_parser : Parser(_, Content)
+bag_amount_parser : Parser(_, Content, _)
 bag_amount_parser = {
 	Parser.const(|amount| |bag| { amount, bag })
-		.keep(String.digits)
-		.skip(String.string(" "))
+		.keep(Parser.Utf8.digits({}))
+		.skip(Parser.Utf8.string(" "))
 		.keep(pair_word_parser)
-		.skip(Parser.one_of([String.string("bags"), String.string("bag")]))
+		.skip(Parser.one_of([Parser.Utf8.string("bags"), Parser.Utf8.string("bag")]))
 }
 
-line_parser : Parser(_, Rule)
+line_parser : Parser(_, Rule, _)
 line_parser = {
 	Parser.const(|bag| |content| { bag, content })
 		.keep(pair_word_parser)
-		.skip(String.string("bags contain "))
+		.skip(Parser.Utf8.string("bags contain "))
 		.keep(
 			Parser.one_of([
-				Parser.const(|x| Contains(x)).keep(Parser.sep_by1(bag_amount_parser, String.string(", "))),
-				Parser.const(Empty).skip(String.string("no other bags")),
+				Parser.const(|x| Contains(x)).keep(Parser.sep_by_one_or_more(bag_amount_parser, Parser.Utf8.string(", "))),
+				Parser.const(Empty).skip(Parser.Utf8.string("no other bags")),
 			]),
 		)
-		.skip(String.string("."))
+		.skip(Parser.Utf8.string("."))
 }
 
 parse_input = |source| {
 	source.trim_end()
 		.split_on("\n")
-		.map_try(|line| String.parse_str(line_parser, line))
+		.map_try(|line| Parser.parse_str(line_parser, line))
 		.map_ok(|lst| Dict.from_list(lst.map(|{ bag, content }| (bag, content))))
-		.map_err(open_tag_union)
-}
-
-open_tag_union = |err| {
-	match err {
-		ParsingFailure(s) => ParsingFailure(s)
-		ParsingIncomplete(s) => ParsingIncomplete(s)
-	}
 }
 
 with_shiny_gold : Data, Str -> Bool
@@ -146,12 +137,12 @@ main! = |_args| {
 }
 
 expect {
-	result = String.parse_str(pair_word_parser, "asd asd ")
+	result = Parser.parse_str(pair_word_parser, "asd asd ")
 	result == Ok("asd asd")
 }
 
 expect {
-	result = String.parse_str(line_parser, "light red bags contain 1 bright white bag, 2 muted yellow bags.")
+	result = Parser.parse_str(line_parser, "light red bags contain 1 bright white bag, 2 muted yellow bags.")
 	result == Ok({
 		bag: "light red",
 		content: Contains([
@@ -162,6 +153,6 @@ expect {
 }
 
 expect {
-	result = String.parse_str(line_parser, "light red bags contain no other bags.")
+	result = Parser.parse_str(line_parser, "light red bags contain no other bags.")
 	result == Ok({ bag: "light red", content: Empty })
 }

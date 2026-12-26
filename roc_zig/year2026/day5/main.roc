@@ -1,13 +1,12 @@
 app [main!] {
 	aoc: "../../package/main.roc",
-	parser: "https://github.com/lukewilliamboswell/roc-parser/releases/download/1.0.2/FrnJ4RGDKpQyoDyESNoBwFNviY4ZGbMVLnUjW9tvSRjk.tar.zst",
-	pf: platform "https://github.com/roc-lang/basic-cli/releases/download/0.28.1/7brgwR8YUqfeGrkdfF1V4GPPN7DnP7ftqub9KcrTEZtr.tar.zst",
+	parser: "https://github.com/lukewilliamboswell/roc-parser/releases/download/8.0.0/QPjv6NUUjYwRwr35Xfj1pjfTLRMre7ZnWq2zyQpxs7M.tar.zst",
+	pf: platform "https://github.com/roc-lang/basic-cli/releases/download/0.29.0/9WyaGWRAjfxQYBS6Q1BkXR3F1mauDvLUzQDaQmLVAWWC.tar.zst",
 }
 
 import pf.Path
 import pf.Stdout
 import parser.Parser
-import parser.String
 import aoc.Aoc
 
 u64_unwrap = |str| U64.from_str(str) ?? crash "invalid state: '${str}'"
@@ -36,37 +35,37 @@ Button := [
 ].{
 	is_eq : _
 	parser_single = Parser.const(|num| Single(num))
-		.skip(String.string("["))
-		.keep(String.digit)
-		.skip(String.string("]"))
+		.skip(Parser.Utf8.string("["))
+		.keep(Parser.Utf8.digit({}))
+		.skip(Parser.Utf8.string("]"))
 
 	parser_multiply = Parser.const(|num| Multiply(num))
-		.skip(String.string("[*"))
-		.keep(String.digits)
-		.skip(String.string("]"))
+		.skip(Parser.Utf8.string("[*"))
+		.keep(Parser.Utf8.digits({}))
+		.skip(Parser.Utf8.string("]"))
 
 	parser_divide = Parser.const(|num| Divide(num))
-		.skip(String.string("[/"))
-		.keep(String.digits)
-		.skip(String.string("]"))
+		.skip(Parser.Utf8.string("[/"))
+		.keep(Parser.Utf8.digits({}))
+		.skip(Parser.Utf8.string("]"))
 
 	parser_replace = Parser.const(|left| |right| Replace(left, right))
-		.skip(String.string("["))
-		.keep(String.digit)
-		.skip(String.string("->"))
-		.keep(String.digit)
-		.skip(String.string("]"))
+		.skip(Parser.Utf8.string("["))
+		.keep(Parser.Utf8.digit({}))
+		.skip(Parser.Utf8.string("->"))
+		.keep(Parser.Utf8.digit({}))
+		.skip(Parser.Utf8.string("]"))
 
-	parser_oct = Parser.const(Oct).skip(String.string("[oct]"))
+	parser_oct = Parser.const(Oct).skip(Parser.Utf8.string("[oct]"))
 
-	parser_bksp = Parser.const(Bksp).skip(String.string("[bksp]"))
+	parser_bksp = Parser.const(Bksp).skip(Parser.Utf8.string("[bksp]"))
 
-	parser_button : Parser(_, Button)
+	parser_button : Parser(_, Button, _)
 	parser_button = Parser.one_of([parser_single, parser_multiply, parser_divide, parser_replace, parser_oct, parser_bksp])
 
 	from_str : Str -> Try(Button, _)
 	from_str = |str| {
-		String.parse_str(parser_button, str)
+		Parser.parse_str(parser_button, str)
 	}
 
 	transform : Button, State -> State

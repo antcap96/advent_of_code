@@ -1,0 +1,7 @@
+# Run the tests of every package module and every day's solution.
+test:
+    ls package/*.roc year*/day*/*.roc | xargs -n1 roc test
+
+# Format every package module and every day's solution.
+fmt:
+    roc fmt package/*.roc year*/day*/*.roc

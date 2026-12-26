@@ -1,6 +1,6 @@
 app [main!] {
 	aoc: "../../package/main.roc",
-	pf: platform "https://github.com/roc-lang/basic-cli/releases/download/0.28.1/7brgwR8YUqfeGrkdfF1V4GPPN7DnP7ftqub9KcrTEZtr.tar.zst",
+	pf: platform "https://github.com/roc-lang/basic-cli/releases/download/0.29.0/9WyaGWRAjfxQYBS6Q1BkXR3F1mauDvLUzQDaQmLVAWWC.tar.zst",
 }
 
 import pf.Path
@@ -69,14 +69,10 @@ main! = |_args| {
 
 # Tests
 
-ans1 = |str| parse(str).map_ok(answer1)
+expect answer1(parse(">")?) == 2
+expect answer1(parse("^>v<")?) == 4
+expect answer1(parse("^v^v^v^v^v")?) == 2
 
-expect ans1(">") == Ok(2)
-expect ans1("^>v<") == Ok(4)
-expect ans1("^v^v^v^v^v") == Ok(2)
-
-ans2 = |str| parse(str).map_ok(answer2)
-
-expect ans2("^v") == Ok(3)
-expect ans2("^>v<") == Ok(3)
-expect ans2("^v^v^v^v^v") == Ok(11)
+expect answer2(parse("^v")?) == 3
+expect answer2(parse("^>v<")?) == 3
+expect answer2(parse("^v^v^v^v^v")?) == 11

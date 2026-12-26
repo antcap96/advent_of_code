@@ -1,6 +1,6 @@
 app [main!] {
 	aoc: "../../package/main.roc",
-	pf: platform "https://github.com/roc-lang/basic-cli/releases/download/0.28.1/7brgwR8YUqfeGrkdfF1V4GPPN7DnP7ftqub9KcrTEZtr.tar.zst",
+	pf: platform "https://github.com/roc-lang/basic-cli/releases/download/0.29.0/9WyaGWRAjfxQYBS6Q1BkXR3F1mauDvLUzQDaQmLVAWWC.tar.zst",
 }
 
 import pf.Path
@@ -110,10 +110,10 @@ answer1 = |data| {
 }
 
 answer2 : Data -> U64
-answer2 = |data| {
-    # idea: place everything into a grid, starting from the center
-    # when finished, shift -> rotate -> flip based on the 3 given points
-    # you don't actually need to do the operations on the points
+answer2 = |_data| {
+	# idea: place everything into a grid, starting from the center
+	# when finished, shift -> rotate -> flip based on the 3 given points
+	# you don't actually need to do the operations on the points
 	...
 }
 
@@ -144,7 +144,4 @@ expect test_input.data.get(1) == Ok((6, [9, 8]))
 expect adjacency_list(test_input).get(6) == Ok(Set.from_list([1, 5, 8, 9]))
 expect at_distance(adjacency_list(test_input), 4, 1) |> Set.from_list == [9, 1] |> Set.from_list
 expect at_distance(adjacency_list(test_input), 4, 2) |> Set.from_list == [3, 6, 2] |> Set.from_list
-expect {
-	dbg answer1(test_input)
-	answer1(test_input) == 6
-}
+expect answer1(test_input) == 6
